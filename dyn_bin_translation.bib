@@ -1,0 +1,115 @@
+@Article{10.1145/3316415,
+  author     = {Wenzl, Matthias and Merzdovnik, Georg and Ullrich, Johanna and Weippl, Edgar},
+  journal    = {ACM Comput. Surv.},
+  title      = {From Hack to Elaborate Technique—A Survey on Binary Rewriting},
+  year       = {2019},
+  issn       = {0360-0300},
+  month      = jun,
+  number     = {3},
+  volume     = {52},
+  abstract   = {Binary rewriting is changing the semantics of a program without having the source code at hand. It is used for diverse purposes, such as emulation (e.g., QEMU), optimization (e.g., DynInst), observation (e.g., Valgrind), and hardening (e.g., Control flow integrity enforcement). This survey gives detailed insight into the development and state-of-the-art in binary rewriting by reviewing 67 publications from 1966 to 2018. Starting from these publications, we provide an in-depth investigation of the challenges and respective solutions to accomplish binary rewriting. Based on our findings, we establish a thorough categorization of binary rewriting approaches with respect to their use-case, applied analysis technique, code-transformation method, and code generation techniques. We contribute a comprehensive mapping between binary rewriting tools, applied techniques, and their domain of application. Our findings emphasize that although much work has been done over the past decades, most of the effort was put into improvements aiming at rewriting general purpose applications but ignoring other challenges like altering throughput-oriented programs or software with real-time requirements, which are often used in the emerging field of the Internet of Things. To the best of our knowledge, our survey is the first comprehensive overview on the complete binary rewriting process.},
+  address    = {New York, NY, USA},
+  articleno  = {49},
+  comment    = {ソースコードのない、難読化されていないバイナリ（実行ファイルおよびオブジェクトファイル）をリライトしてぇー！する際の技法についての整理・分類が主眼  
+分析（逆アセンブル、構造の修復、シンボル等の抽出）、変換、コード生成の三段階に於いて、手法を分類し、課題や研究例を示すとともに、応用例との関係を示している。  
+各段階について、動的手法と静的手法の課題が示されている  
+
+\[逆アセンブル\]  
+命令とインラインデータが混在するバイナリストリームを、各命令・データごとに識別する。キャッシュのヒット率を上げるためにテキストセクション中にインラインデータが入ることがあり、これは値だけでは識別できない。また、CISCの場合は命令がアラインメントされないため、命令の開始・終了を判定する必要がある。  
+静的手法では分岐に伴う問題が、動的手法ではカバー率が低くなるという問題がある。静的手法には単純に最初から最後までデコードする線形一掃と分岐先を追っていく再帰的探索の二つがあり、線形一掃にはCISCの命令のずれを解決するための反復的線形一掃という派生形がある。動的手法では、ロールバックと強制実行によって実行時間を抑えながらカバー率を上げる手法がとられる。また、間接分岐などの静的手法のみでは解決できない問題のみに動的手法を用いるという手法も存在する。  
+
+\[構造の修復\]  
+逆アセンブルされた命令・データ列からCFGを構築し、関数の境界を判定する。CFGの構築では間接分岐が、関数の境界の判定ではコンパイラによる最適化が問題となる。バイナリスライシングやvalue set分析が使用されるらしいが、よくわからなかった。  
+
+\[シンボル等の抽出\]  
+判定対象の定数がどのセクションに対応するかということを一つの基準とするらしい。それ以外はよくわからなかった。  
+
+\[変換\]  
+一部のみを改変するminimal-invasiveと、完全変換とに分けられる。LUTやコードキャッシュなどについて色々書いてあるが、よくわからなかった。命令列リンキングはQEMUのブロックチェーニングのことであると思われる。  
+minimal-invasiveでは、テキストセクションとは別に新しいセクションを用意し、そこにinstrumentationコードを設置する。instrumentationポイントには、instrumentationコードの呼び出しを置く。完全変換とは異なり、分岐を単位とする変換になるため比較的粒度が大きい。セクションを分けるためinstrumentationコードがジャンプ命令の射程外にあり、また間接分岐を使おうにもinstrumentationポイントに飛び先アドレスを作るだけの余地がないという事態が起こり得るが、この場合についてはデバッグ割り込み用の命令(int3など)を使用することが提案されている。  
+完全変換では、対象を中間表現へリフティングした後に変換・コード生成を行う。したがって、リフティングと再生成によってinstrumentationポイント以外のコードも変化し得る。セマンティクスこそ変わらないものの、命令の変化によってメモリ使用量や実行時間が変化することがあり得る。各中間表現の特徴については省略する。  
+
+\[コード生成\]  
+一時的に実行するコードのみを生成する(JITコンパイル)、元のファイルを変更する、元のファイルとは別のファイルとして出力するという三つのケースがある。このうち、元のファイルを変更する場合は逆アセンブルに失敗した部分などを残す必要があり、特に完全変換の場合にファイルサイズの面でオーバーヘッドとなる。},
+  doi        = {10.1145/3316415},
+  file       = {:D\:/佐々木研/dynamic_binary_translation/10.1145_3316415 - From Hack to Elaborate Technique—A Survey on Binary Rewriting.pdf:PDF},
+  issue_date = {May 2020},
+  keywords   = {static rewriting, reassembly, minimal-invasive, full-translation, dynamic rewriting, binary hardening, Binary rewriting},
+  numpages   = {37},
+  publisher  = {Association for Computing Machinery},
+  readstatus = {read},
+  url        = {https://doi.org/10.1145/3316415},
+}
+
+@InProceedings{1247360.1247401,
+  author     = {Bellard, Fabrice},
+  booktitle  = {Proceedings of the Annual Conference on USENIX Annual Technical Conference},
+  title      = {QEMU, a fast and portable dynamic translator},
+  year       = {2005},
+  address    = {USA},
+  pages      = {41},
+  publisher  = {USENIX Association},
+  series     = {ATEC '05},
+  abstract   = {We present the internals of QEMU, a fast machine emulator using an original portable dynamic translator. It emulates several CPUs (x86, PowerPC, ARM and Sparc) on several hosts (x86, PowerPC, ARM, Sparc, Alpha and MIPS). QEMU supports full system emulation in which a complete and unmodified operating system is run in a virtual machine and Linux user mode emulation where a Linux process compiled for one target CPU can be run on another CPU.},
+  comment    = {QEMUの内部実装について、主にパフォーマンスと移植性の観点から論じている。コンディションレジスタやメモリ管理、例外・割り込み処理、命令キャッシュの一貫性の問題、ユーザーモードエミュレーションについても論じているが、これらについては省略する。結論では、パフォーマンスと移植性との間でバランスをとっていることがQEMUが広く普及した要因であると述べている。  
+QEMUのコード変換は中間表現たるマイクロオペレーション（何故かTiny Codeという用語が出てこない）を中心としている。マイクロオペレーションにはインデックス、Cソースコード、オブジェクトファイルの三つの表現形式がある。ターゲット命令からインデックス表現（＋定数パラメータ）への変換は手書きのコードによって、Cソースコードからオブジェクトファイルへの変換はGCCによって行われる。マイクロオペレーションの集合が格納されたオブジェクトファイルからdyngenというモジュールによって動的コード生成器(dynamic code generator)が生成される。動的コード生成器はインデックス＋定数パラメータによって表現されたマイクロオペレーションをホストの関数へと変換する。  
+定数パラメータの部分については、Cソースコードではexternとなっており、リンク時にリロケーション（未解決のシンボルをリンクする処理）によって解決される。オブジェクトファイルではリロケーションエントリとして記録されており、dyngenはこれを読み取って与えられたパラメータへと置き換える。  
+マイクロオペレーションではレジスタの使用量が抑えられており、ほとんどのターゲットレジスタはメモリへと割り当てられる。この割り当ては固定である。ただし、この情報は2005年のものであり、現在ではより最適化されていた（はず）。  
+ターゲット命令からホスト関数への変換はブロック単位で行われ、変換されたブロックをTB(Translation Block)と呼ぶ。ただし、ターミネータには制御命令だけでなくCPUの静的状態（x86など、詳細不明、多分コンディションレジスタとかの話）が予期しない変化を起こし得る命令も含まれる。TBは、16MByteまでキャッシュに保管される。後続のブロックのアドレスが静的に掌握されている場合、TB間は分岐命令などによって直接（アドレス変換を介さずに）つなぎ合わされる。これを直接ブロック連鎖(direct block chaining)と呼ぶ。},
+  file       = {:D\:/佐々木研/dynamic_binary_translation/1247360.1247401 - QEMU, a Fast and Portable Dynamic Translator.pdf:PDF},
+  location   = {Anaheim, CA},
+  numpages   = {1},
+  readstatus = {read},
+  url        = {https://dl.acm.org/doi/10.5555/1247360.1247401},
+}
+
+@InProceedings{10.1145/3033019.3033028,
+  author    = {Di Federico, Alessandro and Payer, Mathias and Agosta, Giovanni},
+  booktitle = {Proceedings of the 26th International Conference on Compiler Construction},
+  title     = {rev.ng: a unified binary analysis framework to recover CFGs and function boundaries},
+  year      = {2017},
+  address   = {New York, NY, USA},
+  pages     = {131–141},
+  publisher = {Association for Computing Machinery},
+  series    = {CC 2017},
+  abstract  = {Static binary analysis is a key tool to assess the security of third-party binaries and legacy programs. Most forms of binary analysis rely on the availability of two key pieces of information: the program's control-flow graph and function boundaries. However, current tools struggle to provide accurate and precise results, in particular when dealing with hand-written assembly functions and non-trivial control-flow transfer instructions, such as tail calls. In addition, most of the existing solutions are ad-hoc, rely on hand-coded heuristics, and are tied to a specific architecture.  In this paper we highlight the challenges faced by an architecture agnostic static binary analysis framework to provide accurate information about a program's CFG and function boundaries without employing debugging information or symbols. We propose a set of analyses to address predicate instructions, noreturn functions, tail calls, and context-dependent CFG.  rev.ng, our binary analysis framework based on QEMU and LLVM, handles all the 17 architectures supported by QEMU and produces a compilable LLVM IR. We implement our described analyses on top of LLVM IR. In an extensive evaluation, we test our tool on binaries compiled for MIPS, ARM, and x86-64 using GCC and clang and compare them to the industry's state of the art tool, IDA Pro, and two well-known academic tools, BAP/ByteWeight and angr. In all cases, the quality of the CFG and function boundaries produced by rev.ng is comparable to or improves over the alternatives.},
+  doi       = {10.1145/3033019.3033028},
+  file      = {:D\:/佐々木研/dynamic_binary_translation/10.1145_3033019.3033028 - Rev.ng_ a Unified Binary Analysis Framework to Recover CFGs and Function Boundaries.pdf:PDF},
+  isbn      = {9781450352338},
+  keywords  = {control-flow graph recovery, function boundary detection, static binary analysis},
+  location  = {Austin, TX, USA},
+  numpages  = {11},
+  url       = {https://doi.org/10.1145/3033019.3033028},
+}
+
+@InProceedings{10.1007/978-3-031-12597-3_1,
+  author    = {Li, Wei and Luo, Xiaohui and Zhang, Yiran and Meng, Qingkai and Ren, Fengyuan},
+  booktitle = {Euro-Par 2022: Parallel Processing},
+  title     = {CrossDBT: An LLVM-Based User-Level Dynamic Binary Translation Emulator},
+  year      = {2022},
+  address   = {Cham},
+  editor    = {Cano, Jos{\'e} and Trinder, Phil},
+  pages     = {3--18},
+  publisher = {Springer International Publishing},
+  abstract  = {Emulation of Instruction Set Architecture (ISA) is necessary for a wide variety of use cases, such as providing the compatibility to execute programs compiled for a different ISA. This issue is usually solved using Dynamic Binary Translation (DBT), where guest machine code is translated to host ISA on runtime and Just-in-time (JIT) compilation is performed to achieve high-performance emulation. QEMU, a famous emulator, is developed to solve this issue, where Tiny Code Generator (TCG) is constructed to translate guest binary code to TCG Intermediate Representation (IR), and then generate target ISA machine code from TCG IR. Due to the limitations of TCG, some extensions, such as HQEMU, use LLVM as the backend to optimize programs and generate high-performance machine code. However, HQEMU is limited by its underlying implementation. That is, HQEMU still translates guest binary code to TCG IR at first. In this paper, we develop a novel, LLVM-based emulator, where guest machine code is directly lifted to LLVM IR to reduce the extra overhead and produce high-quality machine code. We evaluate our DBT emulator using BYTEmark benchmark and demonstrating its ability to outperform the de facto standard QEMU DBT system. The evaluation results confirm that our emulator delivers an average speedup of 3.3x over QEMU across BYTEmark benchmark compiled for x86-64 running on an ARMv8 platform, meanwhile, demonstrate that our user-level DBT emulator can significantly reduce the overhead to run a program on a cross-ISA system.},
+  file      = {:10.1007_978-3-031-12597-3_1 - CrossDBT_ an LLVM Based User Level Dynamic Binary Translation Emulator.pdf:PDF},
+  isbn      = {978-3-031-12597-3},
+  url       = {https://dl.acm.org/doi/10.1007/978-3-031-12597-3_1},
+}
+
+@InProceedings{6047191,
+  author    = {Hsu, Chun-Chen and Liu, Pangfeng and Wang, Chien-Min and Wu, Jan-Jan and Hong, Ding-Yong and Yew, Pen-Chung and Hsu, Wei-Chung},
+  booktitle = {2011 International Conference on Parallel Processing},
+  title     = {LnQ: Building High Performance Dynamic Binary Translators with Existing Compiler Backends},
+  year      = {2011},
+  month     = {Sep.},
+  pages     = {226-234},
+  abstract  = {This paper presents an LLVM+QEMU (LnQ)framework for building high performance and retargetable binary translators with existing compiler modules. Dynamic binary translation is a just-in-time (JIT) compilation from binary code of guest ISA to binary code of host ISA. The quality of translated code is critical to the performance of a dynamic binary translator, which translates code between different IS As, so the translated code is often carefully hand-optimized. As a result, it takes tremendous implementation efforts for software engineers to port an existing dynamic binary translator to anew host ISA. The goal of LnQ framework is to enable the process of building high performance and retarget able dynamic binary translators with existing optimizers and code generation back ends. LnQ framework consists of a translation module and an emulation engine. We design the translation module based on LLVM compiler infrastructure, and use QEMU as our emulation engine. We implement an x86-to-x86 64 dynamic binary translator with our LnQ framework to show that the framework is retarget able, and conduct experiments on SPECCPU2006 benchmarks to show that the resulting binary translator has good performance. The experiment results indicate that the x86-to-x86 64 LnQ translator achieves an average speedup of 1.62X in integer benchmarks, and 3.02X in floating point benchmarks than QEMU.},
+  doi       = {10.1109/ICPP.2011.57},
+  file      = {:6047191 - LnQ_ Building High Performance Dynamic Binary Translators with Existing Compiler Backends.pdf:PDF},
+  issn      = {2332-5690},
+  keywords  = {Registers;Emulation;Engines;Optimization;Joining processes;Benchmark testing;Libraries;Dynamic Binary Translation;Optimization;LLVM;QEMU},
+  url       = {https://ieeexplore.ieee.org/document/6047191},
+}
+
+@Comment{jabref-meta: databaseType:bibtex;}
